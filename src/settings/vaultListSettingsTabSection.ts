@@ -1,4 +1,5 @@
 import { SettingsTabSection } from './settingsTabSection';
+import { modeTriggerDisplayStr } from 'src/utils';
 import { SettingDefinitionPage } from 'obsidian';
 import { SettingsControlKey } from './switcherPlusSettings';
 
@@ -12,7 +13,7 @@ export class VaultListSettingsTabSection extends SettingsTabSection {
         name: 'Vault Mode',
         desc: 'Experimental.',
         status: this.triggerStatus('vaultListCommand'),
-        displayValue: () => config.vaultListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.vaultListCommand),
         items: [
           {
             name: 'Experimental',

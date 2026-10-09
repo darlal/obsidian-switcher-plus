@@ -1,4 +1,5 @@
 import { SettingsTabSection } from './settingsTabSection';
+import { modeTriggerDisplayStr } from 'src/utils';
 import { SettingDefinitionPage } from 'obsidian';
 import { SettingsControlKey } from './switcherPlusSettings';
 
@@ -11,7 +12,7 @@ export class BookmarksSettingsTabSection extends SettingsTabSection {
         type: 'page',
         status: this.triggerStatus('bookmarksListCommand'),
         name: 'Bookmarks Mode',
-        displayValue: () => config.bookmarksListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.bookmarksListCommand),
         items: [
           this.triggerGroup({
             desc: 'Character that will trigger bookmarks list mode in the switcher',

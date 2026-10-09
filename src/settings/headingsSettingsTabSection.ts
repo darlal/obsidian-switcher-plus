@@ -8,6 +8,7 @@ import {
   SettingGroupItem,
 } from 'obsidian';
 import { openListEntryModal, validateNewEntry } from './listEntryModal';
+import { modeTriggerDisplayStr } from 'src/utils';
 
 export class HeadingsSettingsTabSection extends SettingsTabSection {
   /**
@@ -281,7 +282,7 @@ export class HeadingsSettingsTabSection extends SettingsTabSection {
         type: 'page',
         status: this.triggerStatus('headingsListCommand'),
         name: 'Headings Mode',
-        displayValue: () => config.headingsListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.headingsListCommand),
         items: [
           this.triggerGroup({
             desc: 'Character that will trigger headings list mode in the switcher',

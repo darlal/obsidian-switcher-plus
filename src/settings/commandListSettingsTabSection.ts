@@ -1,4 +1,5 @@
 import { SettingsTabSection } from './settingsTabSection';
+import { modeTriggerDisplayStr } from 'src/utils';
 import { RecentCommandDisplayOrder } from 'src/types';
 import { SettingDefinitionPage } from 'obsidian';
 import { SettingsControlKey } from './switcherPlusSettings';
@@ -16,7 +17,7 @@ export class CommandListSettingsTabSection extends SettingsTabSection {
         type: 'page',
         status: this.triggerStatus('commandListCommand'),
         name: 'Command Mode',
-        displayValue: () => config.commandListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.commandListCommand),
         items: [
           this.triggerGroup({
             desc: 'Character that will trigger command list mode in the switcher',

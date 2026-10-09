@@ -11,7 +11,7 @@
  * escape character makes unreachable.
  */
 import type { CommandDefinition } from 'src/switcherPlus/commandDefinitions';
-import { groupBy } from './utils';
+import { groupBy, modeTriggerDisplayStr } from './utils';
 
 /** A configured mode trigger, identified by its setting and settings row label. */
 export interface TriggerDefinition {
@@ -186,9 +186,9 @@ export function isTriggerSettingKey(
   );
 }
 
-/** Quotes a trigger and makes ASCII spaces visible, since they are significant. */
+/** Quotes a trigger for use in a message, with its spaces made visible. */
 function quoteTrigger(value: string): string {
-  return JSON.stringify(value.replace(/ /g, '␠'));
+  return JSON.stringify(modeTriggerDisplayStr(value));
 }
 
 function describeTrigger(trigger: TriggerDefinition): string {

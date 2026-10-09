@@ -176,7 +176,7 @@ describe('mode trigger analysis', () => {
     expect(conflicts).toHaveLength(1);
     expect(conflicts[0].keys).toEqual(['escapeCmdChar', 'b', 'a']);
     expect(describeTriggerConflict(conflicts[0])).toContain('escape character');
-    expect(describeTriggerConflict(conflicts[0])).toContain('>␠');
+    expect(describeTriggerConflict(conflicts[0])).toContain('>␣');
     expect(describeTriggerConflict(conflicts[0])).toContain(
       'when followed by a mode trigger',
     );
@@ -287,7 +287,7 @@ describe('describeTriggerConflict', () => {
       '!',
     );
 
-    expect(describeTriggerConflict(conflict)).toContain('a mode "$␠"');
+    expect(describeTriggerConflict(conflict)).toContain('a mode "$␣"');
   });
 
   test.each([

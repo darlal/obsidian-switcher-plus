@@ -1,5 +1,6 @@
 import { SettingsControlKey } from './switcherPlusSettings';
 import { SettingsTabSection } from './settingsTabSection';
+import { modeTriggerDisplayStr } from 'src/utils';
 import { SettingDefinitionList, SettingDefinitionPage } from 'obsidian';
 import { openListEntryModal, validateNewEntry } from './listEntryModal';
 
@@ -73,7 +74,7 @@ export class EditorSettingsTabSection extends SettingsTabSection {
         type: 'page',
         status: this.triggerStatus('editorListCommand'),
         name: 'Editor Mode',
-        displayValue: () => config.editorListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.editorListCommand),
         items: [
           this.triggerGroup({
             desc: 'Character that will trigger editor list mode in the switcher',

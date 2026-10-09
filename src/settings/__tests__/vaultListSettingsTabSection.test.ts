@@ -78,10 +78,10 @@ describe('vaultListSettingsTabSection', () => {
       expect(rows).toEqual([{ name: 'Experimental', desc: expect.any(String) }]);
     });
 
-    it('should show the mode trigger as the page display value', () => {
+    it('should show the mode trigger, with visible spaces, as the page display value', () => {
       const [page] = sut.getSettingDefinitions() as SettingDefinitionPage[];
 
-      expect((page.displayValue as () => string)()).toBe(config.vaultListCommand);
+      expect((page.displayValue as () => string)()).toBe('vault␣');
     });
 
     it('should define the mode trigger setting', () => {

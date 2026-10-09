@@ -1,5 +1,6 @@
 import { RelationType } from 'src/types';
 import { SettingsTabSection } from './settingsTabSection';
+import { modeTriggerDisplayStr } from 'src/utils';
 import { SettingDefinitionList, SettingDefinitionPage } from 'obsidian';
 import { SettingsControlKey } from './switcherPlusSettings';
 import { openListEntryModal } from './listEntryModal';
@@ -70,7 +71,7 @@ export class RelatedItemsSettingsTabSection extends SettingsTabSection {
           'relatedItemsListActiveEditorCommand',
         ),
         name: 'Related Items Mode',
-        displayValue: () => config.relatedItemsListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.relatedItemsListCommand),
         items: [
           this.triggerGroup({
             desc: 'Character that will trigger related items list mode in the switcher. This triggers a display of Related Items for the source file of the currently selected (highlighted) suggestion in the switcher. If there is not a suggestion, display results for the active editor.',

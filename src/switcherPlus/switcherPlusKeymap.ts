@@ -7,6 +7,7 @@ import {
   getSystemGlobalSearchInstance,
   logWarn,
   notifyError,
+  modeTriggerDisplayStr,
 } from 'src/utils';
 import {
   AnySuggestion,
@@ -785,19 +786,20 @@ export class SwitcherPlusKeymap {
     parentEl: HTMLElement,
     config: SwitcherPlusSettings,
   ): void {
-    // Map mode triggers to labels (purpose)
-    const instructionsByModeTrigger = new Map<string, string>([
-      [config.headingsListCommand, 'heading list'],
-      [config.editorListCommand, 'editor list'],
-      [config.bookmarksListCommand, 'bookmark list'],
-      [config.commandListCommand, 'command list'],
-      [config.workspaceListCommand, 'workspace list'],
-      [config.vaultListCommand, 'vault list'],
+    // Mode triggers paired with their labels (purpose). Ordered to match the mode
+    // pages in the settings tab.
+    const modeTriggerInstructions: Array<[string, string]> = [
       [config.symbolListActiveEditorCommand, 'symbol list (active editor)'],
       [config.symbolListCommand, 'symbol list (embedded)'],
+      [config.editorListCommand, 'editor list'],
       [config.relatedItemsListActiveEditorCommand, 'related items (active editor)'],
       [config.relatedItemsListCommand, 'related items (embedded)'],
-    ]);
+      [config.commandListCommand, 'command list'],
+      [config.headingsListCommand, 'heading list'],
+      [config.bookmarksListCommand, 'bookmark list'],
+      [config.workspaceListCommand, 'workspace list'],
+      [config.vaultListCommand, 'vault list'],
+    ];
 
     const modeInstructionsEl = this.getCustomInstructionsEl('modes', parentEl);
     modeInstructionsEl.detach();
@@ -807,8 +809,19 @@ export class SwitcherPlusKeymap {
     this.createPromptInstructionCommandEl(modeInstructionsEl, 'mode triggers |');
 
     // Render each item
-    instructionsByModeTrigger.forEach((purpose, modeTrigger) => {
-      this.createPromptInstructionCommandEl(modeInstructionsEl, modeTrigger, purpose);
+    modeTriggerInstructions.forEach(([modeTrigger, purpose]) => {
+      const instructionEl = this.createPromptInstructionCommandEl(
+        modeInstructionsEl,
+        modeTriggerDisplayStr(modeTrigger),
+        purpose,
+      );
+
+      // Spell out the spaces, since "␣" is read aloud as "open box"
+      if (modeTrigger.includes(' ')) {
+        instructionEl
+          .find('.prompt-instruction-command')
+          ?.setAttr('aria-label', modeTrigger.replaceAll(' ', ' space ').trim());
+      }
     });
   }
 

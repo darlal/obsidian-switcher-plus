@@ -37,6 +37,7 @@ import {
   logWarn,
   headingLevelClass,
   groupBy,
+  modeTriggerDisplayStr,
 } from 'src/utils';
 import {
   getTags,
@@ -1629,6 +1630,16 @@ describe('utils', () => {
       const result = groupBy([], (item: string) => item);
 
       expect(result.size).toBe(0);
+    });
+  });
+
+  describe('modeTriggerDisplayStr', () => {
+    it('should replace each space with a visible glyph', () => {
+      expect(modeTriggerDisplayStr(' a b ')).toBe('␣a␣b␣');
+    });
+
+    it('should return the trigger unchanged when it has no spaces', () => {
+      expect(modeTriggerDisplayStr('@')).toBe('@');
     });
   });
 });

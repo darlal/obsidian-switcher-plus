@@ -6,6 +6,7 @@ import {
 } from 'obsidian';
 import { SettingsControlKey } from './switcherPlusSettings';
 import { SettingsTabSection } from './settingsTabSection';
+import { modeTriggerDisplayStr } from 'src/utils';
 import { LinkType, SymbolType } from 'src/types';
 
 export class SymbolSettingsTabSection extends SettingsTabSection {
@@ -97,7 +98,7 @@ export class SymbolSettingsTabSection extends SettingsTabSection {
         type: 'page',
         status: this.triggerStatus('symbolListCommand', 'symbolListActiveEditorCommand'),
         name: 'Symbol Mode',
-        displayValue: () => config.symbolListCommand,
+        displayValue: () => modeTriggerDisplayStr(config.symbolListCommand),
         items: [
           this.triggerGroup({
             desc: 'Character that will trigger symbol list mode in the switcher. This triggers a display of Symbols for the source file of the currently selected (highlighted) suggestion in the switcher. If there is not a suggestion, display results for the active editor.',

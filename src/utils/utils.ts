@@ -129,6 +129,15 @@ export function headingLevelClass(level: number): string {
   return `qsp-headings-l${level}`;
 }
 
+/**
+ * Returns a mode trigger with each space replaced by a visible "␣" (U+2423),
+ * for display only. Otherwise a trailing space, as in the default "edt "
+ * trigger, is indiscernible to the user.
+ */
+export function modeTriggerDisplayStr(trigger: string): string {
+  return trigger.replaceAll(' ', '␣');
+}
+
 export function getInternalPluginById(app: App, id: string): InstalledPlugin {
   return app?.internalPlugins?.getPluginById(id);
 }

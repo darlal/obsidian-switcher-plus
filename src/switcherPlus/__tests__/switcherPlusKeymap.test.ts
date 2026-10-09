@@ -70,7 +70,20 @@ describe('SwitcherPlusKeymap', () => {
   const mockChooser = mock<Chooser<AnySuggestion>>();
   const mockWorkspace = mock<Workspace>();
   const config = new SwitcherPlusSettings(null);
-  const mockConfig = mock<SwitcherPlusSettings>({ closeWhenEmptyKeys: [] });
+  const mockConfig = mock<SwitcherPlusSettings>({
+    closeWhenEmptyKeys: [],
+    // Mode triggers are rendered as text when the keymap is constructed
+    symbolListActiveEditorCommand: config.symbolListActiveEditorCommand,
+    symbolListCommand: config.symbolListCommand,
+    editorListCommand: config.editorListCommand,
+    relatedItemsListActiveEditorCommand: config.relatedItemsListActiveEditorCommand,
+    relatedItemsListCommand: config.relatedItemsListCommand,
+    commandListCommand: config.commandListCommand,
+    headingsListCommand: config.headingsListCommand,
+    bookmarksListCommand: config.bookmarksListCommand,
+    workspaceListCommand: config.workspaceListCommand,
+    vaultListCommand: config.vaultListCommand,
+  });
 
   // The .prompt-instruction wrapper element
   const mockInstructionEl = mock<HTMLDivElement>();
@@ -1168,6 +1181,42 @@ describe('SwitcherPlusKeymap', () => {
       sut.showModeTriggerInstructions(mockParentEl, isEnabled);
 
       expect(mockParentEl.appendChild).toHaveBeenCalled();
+    });
+
+    describe('renderModeTriggerInstructions', () => {
+      const mockCommandEl = mock<HTMLElement>();
+
+      beforeEach(() => {
+        mockInstructionEl.find.mockReturnValue(mockCommandEl);
+      });
+
+      afterEach(() => {
+        mockReset(mockInstructionEl);
+        mockReset(mockCommandEl);
+      });
+
+      it('should render spaces in a mode trigger as a visible glyph', () => {
+        sut.renderModeTriggerInstructions(mockModalEl, mockConfig);
+
+        expect(mockInstructionEl.createSpan).toHaveBeenCalledWith(
+          expect.objectContaining({ cls: ['prompt-instruction-command'], text: 'edt␣' }),
+        );
+      });
+
+      it('should spell out the spaces in a mode trigger as an aria-label', () => {
+        sut.renderModeTriggerInstructions(mockModalEl, mockConfig);
+
+        expect(mockCommandEl.setAttr).toHaveBeenCalledWith('aria-label', 'edt space');
+      });
+
+      it('should not set an aria-label when a mode trigger has no spaces', () => {
+        sut.renderModeTriggerInstructions(mockModalEl, mockConfig);
+
+        expect(mockCommandEl.setAttr).not.toHaveBeenCalledWith(
+          'aria-label',
+          mockConfig.headingsListCommand,
+        );
+      });
     });
   });
 
