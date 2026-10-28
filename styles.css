@@ -87,10 +87,23 @@
   /* Reset white-space from suggestion-item's pre-wrap to prevent newlines in
    rendered HTML (e.g. inside <ol>/<li>) from creating extra line boxes. */
   white-space: normal;
+  /* Generate no box of its own so the rendered inline content flows directly in
+     the slot, keeping -webkit-line-clamp on inline slots (e.g. .qsp-match-text)
+     working. */
+  display: contents;
 }
 
-/* Override styles for child elements of rendered markdown content */
-.qsp-rendered-container > * {
+/* The renderer's <p> is not unwrapped because async postprocessors and embed
+   loaders may still hold a reference to it, so remove its block box instead. */
+.qsp-rendered-container > p {
+  display: contents;
+}
+
+/* Override styles for child elements of rendered markdown content. Children of the
+   renderer's <p> are included because they used to be direct children when the <p>
+   was unwrapped. */
+.qsp-rendered-container > *,
+.qsp-rendered-container > p > * {
   /* Remove start margin/padding so elements don't take up a bunch of extra
     horizontal space */
   margin-block-start: 0px;
@@ -124,6 +137,26 @@
    Obsidian defaults to 40px. */
 .qsp-rendered-container ol {
   padding-inline-start: 40px;
+}
+
+/* Embeds in headings load asynchronously. Capping embedded media to one line bounds
+   any late height change to within the slot's line clamp, so the row layout (and the
+   scroll position computed from it) stays stable once the embed resolves. */
+.qsp-rendered-container img,
+.qsp-rendered-container svg {
+  max-height: 1em;
+  max-height: 1lh;
+  width: auto;
+  vertical-align: text-bottom;
+}
+
+/* max-height does not apply to an inline span, so the embed container needs a box. */
+.qsp-rendered-container .internal-embed {
+  display: inline-block;
+  max-height: 1em;
+  max-height: 1lh;
+  overflow: hidden;
+  vertical-align: text-bottom;
 }
 
 /* command suggestion item */

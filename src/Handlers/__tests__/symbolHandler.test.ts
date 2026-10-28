@@ -2940,10 +2940,10 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -2966,6 +2966,45 @@ describe('symbolHandler', () => {
       renderMarkdownSpy.mockRestore();
     });
 
+    it('should return the promise from renderMarkdownContentAsync when rendering as HTML', () => {
+      const heading = getHeadings()[0];
+      const symbolInfo = makeSymbolSuggestion(heading, SymbolType.Heading).item;
+      mockConfig.shouldRenderSymbolAsHTML.mockReturnValue(true);
+      const renderPromise = Promise.resolve();
+
+      const renderMarkdownSpy = jest
+        .spyOn(Handler, 'renderMarkdownContentAsync')
+        .mockReturnValueOnce(renderPromise);
+
+      const result = SymbolHandler.renderSymbolContent(
+        mockApp,
+        mockConfig,
+        mockTitleEl,
+        symbolInfo,
+        mockFile,
+      );
+
+      expect(result).toBe(renderPromise);
+
+      renderMarkdownSpy.mockRestore();
+    });
+
+    it('should return a resolved promise when rendering as text', async () => {
+      const heading = getHeadings()[0];
+      const symbolInfo = makeSymbolSuggestion(heading, SymbolType.Heading).item;
+      mockConfig.shouldRenderSymbolAsHTML.mockReturnValue(false);
+
+      const result = SymbolHandler.renderSymbolContent(
+        mockApp,
+        mockConfig,
+        mockTitleEl,
+        symbolInfo,
+        mockFile,
+      );
+
+      await expect(result).resolves.toBeUndefined();
+    });
+
     it('should render as raw text when config says not to render as HTML', () => {
       // Arrange
       const heading = getHeadings()[0];
@@ -2978,7 +3017,7 @@ describe('symbolHandler', () => {
         .mockReturnValueOnce(heading.heading);
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3010,10 +3049,10 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3049,7 +3088,7 @@ describe('symbolHandler', () => {
         .mockReturnValueOnce(heading.heading);
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3081,10 +3120,10 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3121,7 +3160,7 @@ describe('symbolHandler', () => {
         .mockReturnValueOnce('canvas node text');
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3150,10 +3189,10 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3179,10 +3218,10 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3209,10 +3248,10 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -3239,14 +3278,14 @@ describe('symbolHandler', () => {
 
       const renderMarkdownSpy = jest
         .spyOn(Handler, 'renderMarkdownContentAsync')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
       const mockRenderResults = jest.mocked<typeof renderResults>(renderResults);
       const getSuggestionTextSpy = jest
         .spyOn(SymbolHandler, 'getSuggestionTextForSymbol')
         .mockReturnValueOnce('canvas node text');
 
       // Act
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         mockApp,
         mockConfig,
         mockTitleEl,

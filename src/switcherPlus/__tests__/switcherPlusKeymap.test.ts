@@ -1737,7 +1737,7 @@ describe('SwitcherPlusKeymap', () => {
       // Mock SymbolHandler.renderSymbolContent instead of Handler.renderMarkdownContentAsync
       renderSymbolContentSpy = jest
         .spyOn(SymbolHandler, 'renderSymbolContent')
-        .mockReturnValue();
+        .mockResolvedValue();
     });
 
     afterEach(() => {

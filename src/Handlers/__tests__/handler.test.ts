@@ -1392,25 +1392,26 @@ describe('Handler', () => {
   });
 
   describe('renderMarkdownContent', () => {
-    test('renderMarkdownContent should wrap rendered elements with a div', async () => {
+    test('renderMarkdownContent should render into an inline span wrapper', async () => {
       const content = chance.word();
-      const mockWrapperDiv = mock<HTMLDivElement>();
+      const mockWrapperSpan = mock<HTMLSpanElement>();
       const mockMarkdownRenderer = jest.mocked<typeof MarkdownRenderer>(MarkdownRenderer);
 
       const mockContainerEl = mock<HTMLElement>({
-        createDiv: mockFn().mockReturnValueOnce(mockWrapperDiv),
+        createSpan: mockFn().mockReturnValueOnce(mockWrapperSpan),
       });
 
       await Handler.renderMarkdownContent(mockApp, mockContainerEl, content, null, null);
 
-      expect(mockContainerEl.createDiv).toHaveBeenCalledWith(
+      expect(mockContainerEl.createSpan).toHaveBeenCalledWith(
         expect.objectContaining({ cls: ['qsp-rendered-container'] }),
       );
+      expect(mockContainerEl.createDiv).not.toHaveBeenCalled();
 
       expect(mockMarkdownRenderer.render).toHaveBeenCalledWith(
         mockApp,
         content,
-        mockWrapperDiv,
+        mockWrapperSpan,
         null,
         null,
       );
@@ -1418,22 +1419,45 @@ describe('Handler', () => {
       mockMarkdownRenderer.render.mockClear();
     });
 
-    test('renderMarkdownContent should re-parent child nodes from the paragraph container element to the .qsp-rendered-container element', async () => {
+    test('renderMarkdownContent should not restructure the rendered <p>', async () => {
       const paraEl = mock<HTMLParagraphElement>({ nodeName: 'P' });
 
-      const mockWrapperDiv = mock<HTMLDivElement>({
+      const mockWrapperSpan = mock<HTMLSpanElement>({
         firstChild: paraEl,
         childNodes: mock<NodeListOf<ChildNode>>({ length: 1 }),
       });
 
       const mockContainerEl = mock<HTMLElement>({
-        createDiv: mockFn().mockReturnValueOnce(mockWrapperDiv),
+        createSpan: mockFn().mockReturnValueOnce(mockWrapperSpan),
       });
 
       await Handler.renderMarkdownContent(mockApp, mockContainerEl, null, null, null);
 
-      // Expect the paragraph el to be replaced in the DOM tree with its former children
-      expect(paraEl.replaceWith).toHaveBeenCalled();
+      expect(paraEl.replaceWith).not.toHaveBeenCalled();
+    });
+
+    test('renderMarkdownContentAsync should resolve (not reject) after logging a failure', async () => {
+      const errorMsg = 'renderMarkdownContentAsync unit test error';
+      const content = chance.word();
+      const logErrorSpy = jest.spyOn(Utils, 'logError').mockReturnValueOnce();
+
+      const renderMarkdownContentSpy = jest
+        .spyOn(Handler, 'renderMarkdownContent')
+        .mockRejectedValueOnce(new Error(errorMsg));
+
+      await expect(
+        Handler.renderMarkdownContentAsync(null, null, content, null),
+      ).resolves.toBeUndefined();
+
+      expect(logErrorSpy).toHaveBeenCalledTimes(1);
+      expect(logErrorSpy).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ message: errorMsg }),
+        `content: ${content}`,
+      );
+
+      renderMarkdownContentSpy.mockRestore();
+      logErrorSpy.mockRestore();
     });
 
     test('renderMarkdownContentAsync should route failures through logError', async () => {
@@ -1446,7 +1470,7 @@ describe('Handler', () => {
         .spyOn(Handler, 'renderMarkdownContent')
         .mockReturnValueOnce(rejectedPromise);
 
-      Handler.renderMarkdownContentAsync(null, null, content, null);
+      void Handler.renderMarkdownContentAsync(null, null, content, null);
 
       await expect(rejectedPromise).rejects.toBeTruthy();
       expect(logErrorSpy).toHaveBeenCalledWith(

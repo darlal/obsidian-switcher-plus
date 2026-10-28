@@ -167,7 +167,7 @@ export class SymbolHandler extends Handler<SymbolSuggestion> {
       this.addClassesToSuggestionContainer(parentEl, parentElClasses);
       const { contentEl, titleEl } = Handler.createContentStructureElements(parentEl);
 
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         this.app,
         this.settings,
         titleEl,
@@ -818,6 +818,8 @@ export class SymbolHandler extends Handler<SymbolSuggestion> {
    * @param renderAsHTMLOverride - Optional override to force HTML or text rendering.
    *   If `true`, renders as HTML regardless of config. If `false`, renders as raw
    *   text regardless of config. If `null` or `undefined`, falls back to config value.
+   * @returns A promise that settles when HTML rendering has finished (it never rejects),
+   *   or an already resolved promise when rendering as raw text
    */
   static renderSymbolContent(
     app: App,
@@ -827,7 +829,7 @@ export class SymbolHandler extends Handler<SymbolSuggestion> {
     sourceFile: TFile,
     searchResult?: SearchResult,
     renderAsHTMLOverride?: boolean,
-  ): void {
+  ): Promise<void> {
     // Get markdown content for HTML rendering
     const markdownContent = SymbolHandler.getMarkdownContentForSymbol(
       symbolInfo,
@@ -843,12 +845,18 @@ export class SymbolHandler extends Handler<SymbolSuggestion> {
 
     if (shouldRenderAsHTML && markdownContent !== null) {
       // Render as HTML using markdown renderer
-      Handler.renderMarkdownContentAsync(app, titleEl, markdownContent, sourceFile.path);
-    } else {
-      // Render as raw text with search highlighting
-      const text = SymbolHandler.getSuggestionTextForSymbol(symbolInfo);
-      renderResults(titleEl, text, searchResult);
+      return Handler.renderMarkdownContentAsync(
+        app,
+        titleEl,
+        markdownContent,
+        sourceFile.path,
+      );
     }
+
+    // Render as raw text with search highlighting
+    const text = SymbolHandler.getSuggestionTextForSymbol(symbolInfo);
+    renderResults(titleEl, text, searchResult);
+    return Promise.resolve();
   }
 
   static getSuggestionTextForSymbol(symbolInfo: SymbolInfo): string {

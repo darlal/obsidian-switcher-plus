@@ -839,10 +839,10 @@ describe('headingsHandler', () => {
 
       const renderSymbolContentSpy = jest
         .spyOn(SymbolHandler, 'renderSymbolContent')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
       // Note: omit the optional renderAsHTMLOverride param
-      HeadingsHandler.renderHeadingContent(
+      void HeadingsHandler.renderHeadingContent(
         mockApp,
         mockConfig,
         mockTitleEl,
@@ -869,6 +869,25 @@ describe('headingsHandler', () => {
       renderSymbolContentSpy.mockRestore();
     });
 
+    it('.renderHeadingContent() should return the promise from renderSymbolContent', () => {
+      const renderPromise = Promise.resolve();
+      const renderSymbolContentSpy = jest
+        .spyOn(SymbolHandler, 'renderSymbolContent')
+        .mockReturnValueOnce(renderPromise);
+
+      const result = HeadingsHandler.renderHeadingContent(
+        mockApp,
+        mock<SwitcherPlusSettings>(),
+        mock<HTMLElement>(),
+        makeHeading('Unit Test: returns render promise', 1),
+        new TFile(),
+      );
+
+      expect(result).toBe(renderPromise);
+
+      renderSymbolContentSpy.mockRestore();
+    });
+
     it('.renderHeadingContent() should render markdown content when the override is enabled', () => {
       const file = new TFile();
       const mockTitleEl = mock<HTMLElement>();
@@ -884,9 +903,9 @@ describe('headingsHandler', () => {
 
       const renderSymbolContentSpy = jest
         .spyOn(SymbolHandler, 'renderSymbolContent')
-        .mockReturnValueOnce();
+        .mockResolvedValueOnce();
 
-      HeadingsHandler.renderHeadingContent(
+      void HeadingsHandler.renderHeadingContent(
         mockApp,
         mockConfig,
         mockTitleEl,

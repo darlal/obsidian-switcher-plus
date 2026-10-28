@@ -993,22 +993,26 @@ export abstract class Handler<T extends AnySuggestion> {
    * should usually be the 'suggestion-title' element.
    * @param {string} content The markdown source to render
    * @param {string} sourcePath The normalized path of this markdown file, used to resolve relative internal links
+   * @returns {Promise<void>} settles once rendering (including any async embeds and
+   * postprocessors) has finished. Failures are logged, so it never rejects.
    */
-  static renderMarkdownContentAsync(
+  static async renderMarkdownContentAsync(
     app: App,
     containerEl: HTMLElement,
     content: string,
     sourcePath: string,
-  ): void {
-    Handler.renderMarkdownContent(
-      app,
-      containerEl,
-      content,
-      sourcePath,
-      ComponentManager.getRootComponent(),
-    ).catch((reason) => {
+  ): Promise<void> {
+    try {
+      await Handler.renderMarkdownContent(
+        app,
+        containerEl,
+        content,
+        sourcePath,
+        ComponentManager.getRootComponent(),
+      );
+    } catch (reason) {
       logError('Error rendering markdown to html. ', reason, `content: ${content}`);
-    });
+    }
   }
 
   /**
@@ -1021,7 +1025,9 @@ export abstract class Handler<T extends AnySuggestion> {
    * @param {string} content The markdown source to render
    * @param {string} sourcePath The normalized path of this markdown file, used to resolve relative internal links
    * @param {Component} component A parent component to manage the lifecycle of the rendered child components.
-   * @returns {Promise<HTMLSpanElement>} the root element containing the rendered elements
+   * @returns {Promise<HTMLSpanElement>} the inline span wrapper containing the rendered
+   * elements. The renderer's <p> is intentionally left in place (and neutralized by CSS)
+   * because async postprocessors and embed loaders may still hold references to it.
    */
   static async renderMarkdownContent(
     app: App,
@@ -1030,17 +1036,8 @@ export abstract class Handler<T extends AnySuggestion> {
     sourcePath: string,
     component: Component,
   ): Promise<HTMLSpanElement> {
-    const wrapperEl = containerEl.createDiv({ cls: ['qsp-rendered-container'] });
+    const wrapperEl = containerEl.createSpan({ cls: ['qsp-rendered-container'] });
     await MarkdownRenderer.render(app, content, wrapperEl, sourcePath, component);
-
-    // Find the inserted <p> wrapping node and replace it with it's children
-    // Note: it's important to operate at the Node abstraction here so that all
-    // Node types that may exist get moved from <p> to wrapperEl
-    if (wrapperEl.childNodes.length === 1 && wrapperEl.firstChild.nodeName === 'P') {
-      const paraNode = wrapperEl.firstChild;
-      paraNode.replaceWith(...Array.from(paraNode.childNodes));
-    }
-
     return wrapperEl;
   }
 

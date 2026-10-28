@@ -111,7 +111,14 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
       ]);
 
       const { contentEl, titleEl } = Handler.createContentStructureElements(parentEl);
-      HeadingsHandler.renderHeadingContent(app, settings, titleEl, item, file, match);
+      void HeadingsHandler.renderHeadingContent(
+        app,
+        settings,
+        titleEl,
+        item,
+        file,
+        match,
+      );
       this.renderHeadingBreadcrumbs(contentEl, item, file);
       this.renderPath(contentEl, file);
       this.renderTags(contentEl, file);
@@ -154,6 +161,7 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
    * not be highlighted in the resulting HTML. False to keep markdown text and search matches
    * (if any) will be highlighted. Omit this parameter to respect user defined rendering
    * settings.
+   * @returns {Promise<void>} settles when rendering has finished; never rejects
    */
   static renderHeadingContent(
     app: App,
@@ -163,7 +171,7 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
     sourceFile: TFile,
     searchResult?: SearchResult,
     renderAsHTMLOverride?: boolean,
-  ): void {
+  ): Promise<void> {
     // Convert HeadingCache to SymbolInfo format for unified rendering
     const symbolInfo: SymbolInfo = {
       type: 'symbolInfo',
@@ -172,7 +180,7 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
     };
 
     // Use the unified rendering method
-    SymbolHandler.renderSymbolContent(
+    return SymbolHandler.renderSymbolContent(
       app,
       config,
       titleEl,

@@ -1033,7 +1033,7 @@ export class SwitcherPlusKeymap {
       titleEl.empty();
 
       // Use unified rendering method that supports all symbol types
-      SymbolHandler.renderSymbolContent(
+      void SymbolHandler.renderSymbolContent(
         app,
         config,
         titleEl,
