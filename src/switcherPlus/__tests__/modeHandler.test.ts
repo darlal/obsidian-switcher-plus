@@ -1201,6 +1201,22 @@ describe('modeHandler', () => {
       expect(found).toBe(false);
       expect(results.size).toBe(fileDataKeys.length - 1);
     });
+
+    it('should request every recent file from the workspace', () => {
+      sut.getRecentFiles(mockWorkspace, mockVault, new Set());
+
+      expect(mockWorkspace.getRecentFiles).toHaveBeenLastCalledWith(
+        expect.objectContaining({ maxCount: Number.MAX_SAFE_INTEGER }),
+      );
+    });
+
+    it('should request canvas and base files from the workspace', () => {
+      sut.getRecentFiles(mockWorkspace, mockVault, new Set());
+
+      expect(mockWorkspace.getRecentFiles).toHaveBeenLastCalledWith(
+        expect.objectContaining({ showNonAttachments: true }),
+      );
+    });
   });
 
   describe('buildWorkspaceEnvList', () => {
@@ -1249,12 +1265,7 @@ describe('modeHandler', () => {
         mockSettings,
       );
 
-      expect(recentSpy).toHaveBeenCalledWith(
-        mockWorkspace,
-        mockVault,
-        expect.any(Set),
-        expect.any(Number),
-      );
+      expect(recentSpy).toHaveBeenCalledWith(mockWorkspace, mockVault, expect.any(Set));
 
       expect(result).toMatchObject({
         openWorkspaceLeaves: new Set(editors),

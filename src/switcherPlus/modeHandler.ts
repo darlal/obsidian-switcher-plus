@@ -502,14 +502,9 @@ export class ModeHandler implements ModeDispatcher {
       config.fileExtAllowList,
     );
 
-    // Get the list of recently closed files excluding the currently open ones
-    const maxCount = openEditorFilesSet.size + config.maxRecentFileSuggestionsOnInit;
-    const mostRecentFiles = this.getRecentFiles(
-      workspace,
-      vault,
-      openEditorFilesSet,
-      maxCount,
-    );
+    // Get the list of recent files excluding the currently open ones. The whole list
+    // is kept so searches can reach every recent file
+    const mostRecentFiles = this.getRecentFiles(workspace, vault, openEditorFilesSet);
 
     return {
       openWorkspaceLeaves: new Set(openEditors),
@@ -545,32 +540,33 @@ export class ModeHandler implements ModeDispatcher {
     return extList;
   }
 
+  /**
+   * Returns every file in the workspace's recent files list, most recent first.
+   * Obsidian bounds that list itself (per file type).
+   */
   getRecentFiles(
     workspace: Workspace,
     vault: Vault,
     ignoreFiles: Set<TFile>,
-    maxCount = 75,
   ): Set<TFile> {
     ignoreFiles = ignoreFiles ?? new Set<TFile>();
     const recentFiles = new Set<TFile>();
 
-    if (maxCount > 0) {
-      const recentFilePaths = workspace.getRecentFiles({
-        showMarkdown: true,
-        showCanvas: true,
-        showNonImageAttachments: true,
-        showImages: true,
-        maxCount,
-      });
+    const recentFilePaths = workspace.getRecentFiles({
+      showMarkdown: true,
+      showNonAttachments: true,
+      showNonImageAttachments: true,
+      showImages: true,
+      maxCount: Number.MAX_SAFE_INTEGER,
+    });
 
-      recentFilePaths?.forEach((path) => {
-        const file = vault.getAbstractFileByPath(path);
+    recentFilePaths?.forEach((path) => {
+      const file = vault.getAbstractFileByPath(path);
 
-        if (isTFile(file) && !ignoreFiles.has(file)) {
-          recentFiles.add(file);
-        }
-      });
-    }
+      if (isTFile(file) && !ignoreFiles.has(file)) {
+        recentFiles.add(file);
+      }
+    });
 
     return recentFiles;
   }

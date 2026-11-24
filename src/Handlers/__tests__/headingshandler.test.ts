@@ -1347,6 +1347,82 @@ describe('headingsHandler', () => {
       mockMetadataCache.getFileCache.mockReset();
     });
 
+    it('should cap recent files at maxRecentFileSuggestionsOnInit when not faceted', () => {
+      const maxRecentSpy = jest
+        .spyOn(settings, 'maxRecentFileSuggestionsOnInit', 'get')
+        .mockReturnValue(1);
+      inputInfo.currentWorkspaceEnvList.mostRecentFiles = new Set(fileData);
+      mockMetadataCache.getFileCache.mockReturnValue({});
+
+      const results: (HeadingSuggestion | FileSuggestion)[] = [];
+      sut.getSuggestionsForEditorsAndRecentFiles(inputInfo, results, new Set<string>(), {
+        editors: false,
+        recentFiles: true,
+      });
+
+      expect(results.map((sugg) => sugg.file)).toEqual([fileData[0]]);
+
+      mockMetadataCache.getFileCache.mockReset();
+      maxRecentSpy.mockRestore();
+    });
+
+    it('should search every recent file when faceted with RecentFiles', () => {
+      const maxRecentSpy = jest
+        .spyOn(settings, 'maxRecentFileSuggestionsOnInit', 'get')
+        .mockReturnValue(1);
+      inputInfo.currentWorkspaceEnvList.mostRecentFiles = new Set(fileData);
+      mockMetadataCache.getFileCache.mockReturnValue({});
+
+      const results: (HeadingSuggestion | FileSuggestion)[] = [];
+      sut.getSuggestionsForEditorsAndRecentFiles(
+        inputInfo,
+        results,
+        new Set<string>([HeadingsListFacetIds.RecentFiles]),
+        { editors: false, recentFiles: true },
+      );
+
+      expect(results).toHaveLength(fileData.length);
+
+      mockMetadataCache.getFileCache.mockReset();
+      maxRecentSpy.mockRestore();
+    });
+
+    it('should include open files when faceted with RecentFiles', () => {
+      const openFile = new TFile();
+      inputInfo.currentWorkspaceEnvList.mostRecentFiles = new Set(fileData);
+      inputInfo.currentWorkspaceEnvList.openWorkspaceFiles = new Set([openFile]);
+      mockMetadataCache.getFileCache.mockReturnValue({});
+
+      const results: (HeadingSuggestion | FileSuggestion)[] = [];
+      sut.getSuggestionsForEditorsAndRecentFiles(
+        inputInfo,
+        results,
+        new Set<string>([HeadingsListFacetIds.RecentFiles]),
+        { editors: false, recentFiles: true },
+      );
+
+      expect(results.map((sugg) => sugg.file)).toEqual([openFile, ...fileData]);
+
+      mockMetadataCache.getFileCache.mockReset();
+    });
+
+    it('should not list open files as recent files when not faceted', () => {
+      const openFile = new TFile();
+      inputInfo.currentWorkspaceEnvList.mostRecentFiles = new Set(fileData);
+      inputInfo.currentWorkspaceEnvList.openWorkspaceFiles = new Set([openFile]);
+      mockMetadataCache.getFileCache.mockReturnValue({});
+
+      const results: (HeadingSuggestion | FileSuggestion)[] = [];
+      sut.getSuggestionsForEditorsAndRecentFiles(inputInfo, results, new Set<string>(), {
+        editors: false,
+        recentFiles: true,
+      });
+
+      expect(results.map((sugg) => sugg.file)).not.toContain(openFile);
+
+      mockMetadataCache.getFileCache.mockReset();
+    });
+
     it('should return file suggestions for recent files without headings', () => {
       const results: (HeadingSuggestion | FileSuggestion)[] = [];
       const expectedFiles = new Set(fileData);

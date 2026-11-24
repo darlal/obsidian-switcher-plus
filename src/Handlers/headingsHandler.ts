@@ -816,7 +816,9 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
     const { query } = inputInfo.parsedInputQuery;
     const searcher = Searcher.create(query);
 
-    if (activeFacetIds.has(HeadingsListFacetIds.RecentFiles)) {
+    const isRecentFilesFacetActive = activeFacetIds.has(HeadingsListFacetIds.RecentFiles);
+
+    if (isRecentFilesFacetActive) {
       options = Object.assign(options, { editors: false, recentFiles: true });
     } else {
       options = Object.assign({ editors: true, recentFiles: true }, options);
@@ -836,9 +838,17 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
     }
 
     if (options.recentFiles) {
-      const files = inputInfo.currentWorkspaceEnvList?.mostRecentFiles;
+      const { mostRecentFiles, openWorkspaceFiles } = inputInfo.currentWorkspaceEnvList;
+      const files = [...mostRecentFiles];
 
-      files?.forEach((file) => {
+      // Without the facet this is the empty state list, which the setting caps and
+      // which lists open files as editors instead. The facet searches every recent
+      // file, and open files are recent too.
+      const limitedFiles = isRecentFilesFacetActive
+        ? [...openWorkspaceFiles, ...files]
+        : files.slice(0, this.settings.maxRecentFileSuggestionsOnInit);
+
+      limitedFiles.forEach((file) => {
         if (this.shouldIncludeFile(file, activeFacetIds)) {
           this.addRecentFilesSuggestions(
             file,

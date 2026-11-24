@@ -156,7 +156,8 @@ declare module 'obsidian' {
     floatingSplit: WorkspaceRoot;
     getRecentFiles(options: {
       showMarkdown: boolean;
-      showCanvas: boolean;
+      /** Canvas and base files. */
+      showNonAttachments: boolean;
       showNonImageAttachments: boolean;
       showImages: boolean;
       maxCount: number;
