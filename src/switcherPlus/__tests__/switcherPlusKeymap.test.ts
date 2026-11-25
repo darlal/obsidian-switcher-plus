@@ -2089,6 +2089,47 @@ describe('SwitcherPlusKeymap', () => {
       registerFacetSpy.mockRestore();
     });
 
+    it('should invoke the latest onToggleFacet when facet keys are kept across updates', () => {
+      const facetA = mock<Facet>({
+        id: 'a',
+        label: 'a',
+        isActive: false,
+        modifiers: undefined,
+        key: null,
+      });
+      const facetSettings = mock<FacetSettingsData>({
+        modifiers: ['Alt'],
+        keyList: ['1'],
+        resetKey: 'r',
+        resetModifiers: ['Alt'],
+      });
+      const makeConfig = () =>
+        mock<KeymapConfig>({
+          mode: Mode.HeadingsList,
+          facets: {
+            facetList: [facetA],
+            facetSettings,
+            onToggleFacet: mockFn(),
+          },
+        });
+
+      // First update registers the facet keys, the second leaves them in place
+      // because the facet hash is unchanged
+      const keymapConfig1 = makeConfig();
+      const keymapConfig2 = makeConfig();
+      sut.updateKeymapForMode(keymapConfig1);
+      sut.updateKeymapForMode(keymapConfig2);
+
+      const facetKeyListener = mockScope.register.mock.calls.find(
+        ([, key]) => key === '1',
+      )[2];
+
+      facetKeyListener(null, null);
+
+      expect(keymapConfig1.facets.onToggleFacet).not.toHaveBeenCalled();
+      expect(keymapConfig2.facets.onToggleFacet).toHaveBeenCalledWith([facetA], false);
+    });
+
     it('should rebuild facet keys when isActive state changes', () => {
       const facetA = mock<Facet>({
         id: 'a',

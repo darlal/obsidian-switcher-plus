@@ -128,6 +128,13 @@ export class SwitcherPlusKeymap {
   readonly insertIntoEditorKeysInfo: CustomKeymapInfo[] = [];
   private lastFacetHash: string = '';
 
+  /**
+   * The toggle callback from the latest keymap update. Facet keys stay registered while
+   * the facet hash is unchanged, so they dispatch through this instead of capturing the
+   * callback, which closes over the input of the update that registered them.
+   */
+  private onToggleFacet: KeymapConfig['facets']['onToggleFacet'];
+
   get isOpen(): boolean {
     return this._isOpen;
   }
@@ -219,7 +226,8 @@ export class SwitcherPlusKeymap {
     const { mode, facets } = keymapConfig;
 
     if (facets?.facetList?.length) {
-      const { facetList, facetSettings, onToggleFacet } = facets;
+      const { facetList, facetSettings } = facets;
+      this.onToggleFacet = facets.onToggleFacet;
       const { keyList, modifiers, resetKey, resetModifiers } = facetSettings;
       let currKeyListIndex = 0;
 
@@ -229,7 +237,9 @@ export class SwitcherPlusKeymap {
         facetListLocal: Facet[],
         isReset: boolean,
       ) => {
-        return scope.register(modKeys, key, () => onToggleFacet(facetListLocal, isReset));
+        return scope.register(modKeys, key, () =>
+          this.onToggleFacet(facetListLocal, isReset),
+        );
       };
 
       // register each of the facets to a corresponding key
@@ -558,6 +568,9 @@ export class SwitcherPlusKeymap {
     // Unregister all custom keys that was previously registered
     const customKeymaps = customKeysInfo.filter((v) => !v.isInstructionOnly);
     this.unregisterKeys(scope, customKeymaps);
+
+    // Facet keys kept below must dispatch to this update's callback
+    this.onToggleFacet = keymapConfig.facets?.onToggleFacet;
 
     // Remove facet keys and reset storage array only if facets changed
     const currentFacetHash = this.computeFacetHash(keymapConfig.facets?.facetList);
