@@ -42,6 +42,7 @@ import {
 import { InputInfo, ParsedCommand, WorkspaceEnvList } from 'src/switcherPlus';
 import { SwitcherPlusSettings } from 'src/settings';
 import {
+  CORE_FILE_EXTENSIONS,
   ComponentManager,
   getTFileByPath,
   leafHasLoadedViewOfType,
@@ -277,6 +278,24 @@ export abstract class Handler<T extends AnySuggestion> {
     }
 
     return h1;
+  }
+
+  /**
+   * Determines whether any non-core file type is searchable, from the same settings
+   * as {@link isExternalFileTypeAllowed}. The allowlist can also hold core extensions,
+   * which don't count.
+   */
+  protected isAnyExternalFileTypeAllowed(): boolean {
+    const {
+      fileExtAllowList,
+      builtInSystemOptions: { showAttachments, showAllFileTypes },
+    } = this.settings;
+
+    return (
+      showAttachments ||
+      showAllFileTypes ||
+      fileExtAllowList.some((extension) => !CORE_FILE_EXTENSIONS.has(extension))
+    );
   }
 
   /**

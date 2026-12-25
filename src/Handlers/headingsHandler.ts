@@ -198,11 +198,8 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
         shouldSearchBookmarks,
         shouldSearchFilenames,
         shouldSearchRecentFiles,
-        builtInSystemOptions: { showAttachments, showAllFileTypes },
       },
     } = this;
-
-    const externalFilesEnabled = showAttachments || showAllFileTypes;
 
     // List of facetIds that depend on the corresponding feature being enabled
     const featureEnablementStatus: Partial<Record<HeadingsListFacetId, boolean>> = {
@@ -210,7 +207,7 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
       [HeadingsListFacetIds.Bookmarks]: shouldSearchBookmarks,
       [HeadingsListFacetIds.Filenames]: shouldSearchFilenames,
       [HeadingsListFacetIds.Headings]: shouldSearchHeadings,
-      [HeadingsListFacetIds.ExternalFiles]: externalFilesEnabled,
+      [HeadingsListFacetIds.ExternalFiles]: this.isAnyExternalFileTypeAllowed(),
     };
 
     return this.getFacets(inputInfo.mode).filter((facet) => {
@@ -499,23 +496,21 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
 
       const {
         app: { metadataCache },
-        settings: {
-          excludeObsidianIgnoredFiles,
-          builtInSystemOptions: { showAttachments, showAllFileTypes },
-        },
+        settings: { excludeObsidianIgnoredFiles },
       } = this;
 
       const isUserIgnored =
         excludeObsidianIgnoredFiles && metadataCache.isUserIgnored(file.path);
 
       if (!isUserIgnored) {
-        if (activeFacetIds.has(HeadingsListFacetIds.ExternalFiles)) {
-          const externalFilesEnabled = showAttachments || showAllFileTypes;
-          isIncluded = !CORE_FILE_EXTENSIONS.has(extension) && externalFilesEnabled;
-        } else {
-          isIncluded =
-            CORE_FILE_EXTENSIONS.has(extension) || this.isExternalFileTypeAllowed(file);
-        }
+        const isCoreFile = CORE_FILE_EXTENSIONS.has(extension);
+        const isCoreFileIncluded = !activeFacetIds.has(
+          HeadingsListFacetIds.ExternalFiles,
+        );
+
+        isIncluded = isCoreFile
+          ? isCoreFileIncluded
+          : this.isExternalFileTypeAllowed(file);
       }
     }
 

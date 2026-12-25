@@ -977,6 +977,16 @@ describe('headingsHandler', () => {
       );
     });
 
+    afterEach(() => {
+      // Core files never read these settings, so a value queued with
+      // mockReturnValueOnce could otherwise leak into a later test
+      builtInSystemOptionsSpy.mockReset().mockReturnValue({
+        showAllFileTypes: true,
+        showAttachments: true,
+        showExistingOnly: false,
+      });
+    });
+
     afterAll(() => {
       excludeObsidianIgnoredFilesSpy.mockRestore();
     });
@@ -1084,6 +1094,47 @@ describe('headingsHandler', () => {
       builtInSystemOptionsSpy.mockReturnValueOnce({
         showAllFileTypes: false,
         showAttachments: false,
+        showExistingOnly: false,
+      });
+
+      const result = sut.shouldIncludeFile(file, activeFacets);
+
+      expect(result).toBe(false);
+    });
+
+    test('when faceted with ExternalFiles, it should return true for files that only the allowlist makes searchable', () => {
+      const activeFacets = new Set([HeadingsListFacetIds.ExternalFiles]);
+      const file = new TFile();
+      file.extension = 'pdf';
+      const allowListSpy = jest
+        .spyOn(settings, 'fileExtAllowList', 'get')
+        .mockReturnValue(['pdf']);
+
+      excludeObsidianIgnoredFilesSpy.mockReturnValueOnce(false);
+      builtInSystemOptionsSpy.mockReturnValueOnce({
+        showAllFileTypes: false,
+        showAttachments: false,
+        showExistingOnly: false,
+      });
+
+      const result = sut.shouldIncludeFile(file, activeFacets);
+
+      expect(result).toBe(true);
+
+      allowListSpy.mockRestore();
+    });
+
+    test('when faceted with ExternalFiles, it should return false for files the unfaceted search would hide', () => {
+      const activeFacets = new Set([HeadingsListFacetIds.ExternalFiles]);
+      const file = new TFile();
+      file.extension = 'xyz';
+
+      // showAttachments only covers registered extensions
+      mockViewRegistry.isExtensionRegistered.mockReturnValueOnce(false);
+      excludeObsidianIgnoredFilesSpy.mockReturnValueOnce(false);
+      builtInSystemOptionsSpy.mockReturnValueOnce({
+        showAllFileTypes: false,
+        showAttachments: true,
         showExistingOnly: false,
       });
 
@@ -1519,5 +1570,29 @@ describe('headingsHandler', () => {
 
       expect(results.find((facet) => facet.id === expectedFacetId)).toBe(undefined);
     });
+
+    it.each([
+      { allowList: ['pdf'], isAvailable: true },
+      { allowList: ['canvas'], isAvailable: false },
+      { allowList: [], isAvailable: false },
+    ])(
+      'should set ExternalFiles availability to $isAvailable when external files are off and the allowlist is $allowList',
+      ({ allowList, isAvailable }) => {
+        const allowListSpy = jest
+          .spyOn(settings, 'fileExtAllowList', 'get')
+          .mockReturnValue(allowList);
+        builtInSystemOptionsSpy.mockReturnValueOnce({
+          showAllFileTypes: false,
+          showAttachments: false,
+          showExistingOnly: false,
+        });
+
+        const facetIds = sut.getAvailableFacets(inputInfo).map((facet) => facet.id);
+
+        expect(facetIds.includes(HeadingsListFacetIds.ExternalFiles)).toBe(isAvailable);
+
+        allowListSpy.mockRestore();
+      },
+    );
   });
 });
