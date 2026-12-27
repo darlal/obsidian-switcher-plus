@@ -312,6 +312,14 @@ export function getLinkType(linkCache: LinkCache): LinkType {
 }
 
 /**
+ * True for `file://` URLs that name a host, such as UNC and WSL paths. Local files
+ * have an empty host (`file:///C:/...`).
+ */
+export function isNetworkPath(path: string): boolean {
+  return /^file:\/\/[^/]/.test(path);
+}
+
+/**
  * Retrieves a TFile object using path. Return null if path does not represent
  * a TFile object.
  * @param  {string} path

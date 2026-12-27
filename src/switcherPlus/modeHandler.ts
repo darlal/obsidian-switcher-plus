@@ -23,6 +23,7 @@ import {
   getDestinationFileForSuggestion,
   logError,
   notifyError,
+  isNetworkPath,
 } from 'src/utils';
 import {
   Mode,
@@ -564,8 +565,8 @@ export class ModeHandler implements ModeDispatcher {
       });
 
       recentFilePaths?.forEach((path) => {
-        // looking up a file outside the vault reads it synchronously, which can freeze
-        if (path.startsWith('file:')) {
+        // looking up a file reads it synchronously, which can freeze on a network share
+        if (isNetworkPath(path)) {
           return;
         }
 

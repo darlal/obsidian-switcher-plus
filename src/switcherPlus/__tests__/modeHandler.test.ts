@@ -1187,14 +1187,17 @@ describe('modeHandler', () => {
       expect(() => sut.getRecentFiles(mockWorkspace, mockVault, null)).not.toThrow();
     });
 
-    it('should not look up files outside the vault', () => {
-      const externalPath = 'file://wsl.localhost/distro/note.md';
-      mockWorkspace.getRecentFiles.mockReturnValueOnce([externalPath]);
+    it('should look up local files but not files on a network share', () => {
+      const localPath = 'file:///C:/note.md';
+      mockWorkspace.getRecentFiles.mockReturnValueOnce([
+        'file://wsl.localhost/distro/note.md',
+        localPath,
+      ]);
       mockVault.getAbstractFileByPath.mockClear();
 
       sut.getRecentFiles(mockWorkspace, mockVault, null);
 
-      expect(mockVault.getAbstractFileByPath).not.toHaveBeenCalled();
+      expect(mockVault.getAbstractFileByPath.mock.calls).toEqual([[localPath]]);
     });
 
     it('should not include ignored files', () => {

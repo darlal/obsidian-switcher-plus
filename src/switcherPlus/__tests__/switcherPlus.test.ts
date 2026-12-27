@@ -555,7 +555,7 @@ describe('switcherPlus', () => {
       superRenderSuggestionSpy.mockRestore();
     });
 
-    test('getSuggestions() should hide files outside the vault from the builtin switcher', () => {
+    test('getSuggestions() should hide network files from the builtin switcher', () => {
       const { workspace } = mockApp;
       const getRecentFiles = jest.fn(() => ['note.md', 'file://wsl.localhost/note.md']);
       workspace.getRecentFiles = getRecentFiles;
