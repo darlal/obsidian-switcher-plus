@@ -103,7 +103,23 @@ export class SwitcherPlusModal {
       getSuggestions(input: string): AnySuggestion[] {
         const { exMode, plugin } = this;
         const query = exMode.inputTextForStandardMode(input);
-        const results = super.getSuggestions(query);
+        // the builtin switcher looks up every recent file, which can freeze the app for
+        // files outside the vault, so hide those during the call
+        const { workspace } = this.app;
+        // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
+        const getRecentFiles = workspace.getRecentFiles;
+        workspace.getRecentFiles = (options) =>
+          getRecentFiles
+            .call(workspace, options)
+            .filter((path) => !path.startsWith('file:'));
+
+        let results: AnySuggestion[];
+        try {
+          results = super.getSuggestions(query);
+        } finally {
+          workspace.getRecentFiles = getRecentFiles;
+        }
+
         exMode.addPropertiesToStandardSuggestions(results, plugin.options);
         return results;
       }
