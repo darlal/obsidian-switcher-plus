@@ -564,6 +564,11 @@ export class ModeHandler implements ModeDispatcher {
       });
 
       recentFilePaths?.forEach((path) => {
+        // looking up a file outside the vault reads it synchronously, which can freeze
+        if (path.startsWith('file:')) {
+          return;
+        }
+
         const file = vault.getAbstractFileByPath(path);
 
         if (isTFile(file) && !ignoreFiles.has(file)) {

@@ -28,7 +28,10 @@ class MockSystemSwitcherModal {
   modalEl: HTMLElement;
   inputEl: HTMLInputElement;
 
-  constructor() {
+  app: App;
+
+  constructor(app: App) {
+    this.app = app;
     this.chooser = mockChooser;
     this.scope = mockScope;
     this.modalEl = mockModalEl;
@@ -550,6 +553,27 @@ describe('switcherPlus', () => {
 
       mhRenderSuggestionSpy.mockReset();
       superRenderSuggestionSpy.mockRestore();
+    });
+
+    test('getSuggestions() should hide files outside the vault from the builtin switcher', () => {
+      const { workspace } = mockApp;
+      const getRecentFiles = jest.fn(() => ['note.md', 'file://wsl.localhost/note.md']);
+      workspace.getRecentFiles = getRecentFiles;
+
+      let builtinRecentFiles: string[];
+      const superGetSuggestionSpy = jest
+        .spyOn(MockSystemSwitcherModal.prototype, 'getSuggestions')
+        .mockImplementationOnce(() => {
+          builtinRecentFiles = workspace.getRecentFiles(null);
+          return [];
+        });
+
+      sut.getSuggestions('');
+
+      expect(builtinRecentFiles).toEqual(['note.md']);
+      expect(workspace.getRecentFiles).toBe(getRecentFiles);
+
+      superGetSuggestionSpy.mockRestore();
     });
 
     test('getSuggestions() should retrieve parsed input from ModeHandler in standard mode', () => {
