@@ -1,5 +1,5 @@
 import { SwitcherPlusKeymap } from './switcherPlusKeymap';
-import { getSystemSwitcherInstance, isNetworkPath, logError } from 'src/utils';
+import { getSystemSwitcherInstance, logError } from 'src/utils';
 import { ModeHandler } from './modeHandler';
 import SwitcherPlusPlugin from 'src/main';
 import { App, QuickSwitcherOptions } from 'obsidian';
@@ -104,12 +104,14 @@ export class SwitcherPlusModal {
         const { exMode, plugin } = this;
         const query = exMode.inputTextForStandardMode(input);
         // the builtin switcher looks up every recent file, which can freeze the app for
-        // files on a network share, so hide those during the call
+        // files outside the vault, so hide those during the call
         const { workspace } = this.app;
         // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
         const getRecentFiles = workspace.getRecentFiles;
         workspace.getRecentFiles = (options) =>
-          getRecentFiles.call(workspace, options).filter((path) => !isNetworkPath(path));
+          getRecentFiles
+            .call(workspace, options)
+            .filter((path) => !path.startsWith('file:'));
 
         let results: AnySuggestion[];
         try {
