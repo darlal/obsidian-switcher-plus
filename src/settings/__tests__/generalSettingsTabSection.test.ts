@@ -350,6 +350,24 @@ describe('generalSettingsTabSection', () => {
       });
     });
 
+    it('should restore the acronym slider to its non-zero default', () => {
+      config.matchPriorityAdjustments.adjustments.isAcronymMatch.value = 0;
+
+      const slider = findByKey(
+        'matchPriorityAdjustments.adjustments.isAcronymMatch.value',
+      );
+
+      expect(slider.control).toHaveProperty('defaultValue', 0.5);
+    });
+
+    it('should default a slider to 0 when its adjustment only exists in saved settings', () => {
+      config.matchPriorityAdjustments.adjustments.h2 = { value: 0.25, label: 'H2' };
+
+      const slider = findByKey('matchPriorityAdjustments.adjustments.h2.value');
+
+      expect(slider.control).toHaveProperty('defaultValue', 0);
+    });
+
     it('should label each slider from its adjustment data', () => {
       const [firstKey] = Object.keys(config.matchPriorityAdjustments.adjustments);
       const { label } = config.matchPriorityAdjustments.adjustments[firstKey];

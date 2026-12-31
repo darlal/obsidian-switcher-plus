@@ -37,6 +37,7 @@ import {
   SessionOpts,
   SourceInfo,
   Suggestion,
+  SuggestionMatch,
   SuggestionType,
 } from 'src/types';
 import { InputInfo, ParsedCommand, WorkspaceEnvList } from 'src/switcherPlus';
@@ -1381,6 +1382,18 @@ export abstract class Handler<T extends AnySuggestion> {
   }
 
   /**
+   * Determines whether searches should look for acronym matches. When the adjustment has
+   * no effect, detection stays off so that matching and highlighting don't change either.
+   * @returns boolean
+   */
+  shouldDetectAcronymMatches(): boolean {
+    const { isEnabled, adjustments } = this.settings.matchPriorityAdjustments;
+    const getFactor = Handler.createMatchPriorityFactorResolver(adjustments ?? {});
+
+    return isEnabled && getFactor('isAcronymMatch') !== 0;
+  }
+
+  /**
    * Creates a resolver over match-priority adjustment collections. Missing
    * keys and non-numeric values resolve to 0 so malformed settings never
    * poison a score.
@@ -1400,14 +1413,15 @@ export abstract class Handler<T extends AnySuggestion> {
   }
 
   /**
-   * Returns the factor contributed by the suggestion itself: the
+   * Returns the factor contributed by the suggestion itself. The
    * heading-level factor (h1..h6) for heading suggestions, plus any factor
-   * registered for the suggestion's type. Types handled by dedicated flags
+   * registered for the suggestion's type, plus the acronym factor when the
+   * query matched the initials of its words. Types handled by dedicated flags
    * elsewhere (e.g. isBookmarked) should not also be registered by type,
    * otherwise they would be counted twice.
    */
   static getPerSuggestionFactor(
-    sugg: { type: SuggestionType },
+    sugg: { type: SuggestionType; match?: SuggestionMatch },
     getFactor: MatchPriorityFactorResolver,
   ): number {
     let factor = 0;
@@ -1417,6 +1431,10 @@ export abstract class Handler<T extends AnySuggestion> {
     }
 
     factor += getFactor(sugg.type.toString());
+
+    if (sugg.match?.isAcronymMatch) {
+      factor += getFactor('isAcronymMatch');
+    }
 
     return factor;
   }

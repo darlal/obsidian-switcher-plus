@@ -168,4 +168,120 @@ describe('searcher', () => {
       mockReset(mockSearchDelegate);
     });
   });
+
+  describe('acronym detection', () => {
+    const acronymQuery = 'sse';
+    const text = 'Show in system explorer';
+    const initials = [
+      [0, 1],
+      [8, 9],
+      [15, 16],
+    ];
+
+    // The letters fuzzy search finds first are not necessarily the initials
+    const makeScatteredMatch = () =>
+      makeFuzzyMatch(
+        [
+          [0, 1],
+          [8, 9],
+          [12, 13],
+        ],
+        -2,
+      );
+
+    afterEach(() => {
+      mockReset(mockSearchDelegate);
+    });
+
+    it('should not detect acronyms by default', () => {
+      const expected = makeScatteredMatch();
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(makeScatteredMatch());
+
+      const { match } = Searcher.create(acronymQuery).searchWithFallback(text);
+
+      expect(match).toEqual(expected);
+    });
+
+    it('should flag the match and highlight the initials without changing the score', () => {
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(makeScatteredMatch());
+
+      const { match } = Searcher.create(acronymQuery, false, true).searchWithFallback(
+        text,
+      );
+
+      expect(match).toEqual({ isAcronymMatch: true, matches: initials, score: -2 });
+    });
+
+    it('should ignore case and accents in the query', () => {
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(makeScatteredMatch());
+
+      const { match } = Searcher.create('ŚSE', false, true).searchWithFallback(text);
+
+      expect(match.isAcronymMatch).toBe(true);
+    });
+
+    it('should leave the match unchanged when the query is not an acronym of the text', () => {
+      const expected = makeScatteredMatch();
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(makeScatteredMatch());
+
+      const { match } = Searcher.create('syx', false, true).searchWithFallback(text);
+
+      expect(match).toEqual(expected);
+    });
+
+    it('should not flag a match that is one continuous run', () => {
+      const continuousText = 'Token end out';
+      const expected = makeFuzzyMatch([[0, 2]]);
+      mockSearchDelegate
+        .calledWith(continuousText)
+        .mockReturnValueOnce(makeFuzzyMatch([[0, 2]]));
+
+      const { match } = Searcher.create('to', false, true).searchWithFallback(
+        continuousText,
+      );
+
+      expect(match).toEqual(expected);
+    });
+
+    it('should return a null match when fuzzy search finds nothing', () => {
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(null);
+
+      const { match } = Searcher.create(acronymQuery, false, true).searchWithFallback(
+        text,
+      );
+
+      expect(match).toBeNull();
+    });
+
+    it('should detect an acronym in the basename', () => {
+      const mockFile = new TFile();
+      mockFile.basename = text;
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(makeScatteredMatch());
+
+      const { match, matchType } = Searcher.create(
+        acronymQuery,
+        false,
+        true,
+      ).searchWithFallback(null, mockFile);
+
+      expect(matchType).toBe(MatchType.Basename);
+      expect(match.isAcronymMatch).toBe(true);
+    });
+
+    it('should not detect an acronym in the path', () => {
+      const mockFile = new TFile();
+      mockFile.basename = 'explorer';
+      mockFile.path = text;
+      mockSearchDelegate.calledWith(text).mockReturnValueOnce(makeScatteredMatch());
+
+      const { match, matchType } = Searcher.create(
+        acronymQuery,
+        false,
+        true,
+      ).searchWithFallback(null, mockFile);
+
+      expect(matchType).toBe(MatchType.Path);
+      expect(match).not.toHaveProperty('isAcronymMatch');
+    });
+  });
 });

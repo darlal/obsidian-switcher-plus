@@ -59,7 +59,7 @@ export class CommandHandler extends Handler<CommandSuggestion> {
 
     if (inputInfo) {
       const { query, hasSearchTerm } = inputInfo.parsedInputQuery;
-      const searcher = Searcher.create(query);
+      const searcher = Searcher.create(query, false, this.shouldDetectAcronymMatches());
       const itemsInfo = this.getItems(inputInfo, hasSearchTerm);
 
       itemsInfo.forEach((info) => {

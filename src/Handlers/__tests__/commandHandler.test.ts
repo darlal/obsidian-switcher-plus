@@ -19,6 +19,8 @@ import {
   CommandPalettePluginInstance,
   Command,
   Hotkey,
+  prepareFuzzySearch,
+  SearchMatches,
 } from 'obsidian';
 import {
   makeFuzzyMatch,
@@ -30,6 +32,7 @@ import { mock, mockFn, MockProxy, mockReset } from 'jest-mock-extended';
 
 const chance = new Chance();
 const expectedCommandName = 'Command 1';
+const mockPrepareFuzzySearch = jest.mocked(prepareFuzzySearch);
 
 function makeCommandPalettePluginInstall(): MockProxy<InstalledPlugin> {
   const mockInstance = mock<CommandPalettePluginInstance>({
@@ -189,6 +192,69 @@ describe('commandHandler', () => {
 
       searchSpy.mockRestore();
       parsedInputQuerySpy.mockRestore();
+    });
+  });
+
+  describe('getSuggestions acronym matches', () => {
+    const systemExplorer = 'Show in system explorer';
+    const standardMode = 'Quick Switcher++: Open in Standard Mode';
+    const initialScore = -4;
+    // Scattered letters, as fuzzy search reports them before the initials are found
+    const fuzzyMatches: SearchMatches = [
+      [0, 1],
+      [12, 14],
+    ];
+
+    const search = (query: string, name: string) => {
+      mockPrepareFuzzySearch.mockReturnValueOnce(() =>
+        makeFuzzyMatch([...fuzzyMatches], initialScore),
+      );
+      jest
+        .mocked(mockApp.commands.listCommands)
+        .mockReturnValueOnce([makeCommandItem({ name })]);
+
+      const inputInfo = new InputInfo(`${commandTrigger}${query}`);
+      sut.validateCommand(inputInfo, commandTrigger.length, query, null, null);
+
+      return sut.getSuggestions(inputInfo)[0].match;
+    };
+
+    beforeEach(() => {
+      settings.matchPriorityAdjustments =
+        SwitcherPlusSettings.defaults.matchPriorityAdjustments;
+    });
+
+    afterAll(() => {
+      settings.matchPriorityAdjustments =
+        SwitcherPlusSettings.defaults.matchPriorityAdjustments;
+    });
+
+    it.each([
+      { query: 'sise', name: systemExplorer },
+      { query: 'sse', name: systemExplorer },
+      { query: 'osm', name: standardMode },
+    ])('should raise the score of "$name" for "$query"', ({ query, name }) => {
+      expect(search(query, name).score).toBe(-2);
+    });
+
+    it('should not change the score when the query is not an acronym', () => {
+      expect(search('sxe', systemExplorer).score).toBe(initialScore);
+    });
+
+    it('should leave the match unchanged when adjustments are disabled', () => {
+      settings.matchPriorityAdjustments.isEnabled = false;
+
+      expect(search('sse', systemExplorer)).toEqual(
+        makeFuzzyMatch(fuzzyMatches, initialScore),
+      );
+    });
+
+    it('should leave the match unchanged when the acronym adjustment is 0', () => {
+      settings.matchPriorityAdjustments.adjustments.isAcronymMatch.value = 0;
+
+      expect(search('sse', systemExplorer)).toEqual(
+        makeFuzzyMatch(fuzzyMatches, initialScore),
+      );
     });
   });
 

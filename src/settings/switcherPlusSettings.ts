@@ -158,7 +158,7 @@ export class SwitcherPlusSettings {
       ],
       fileExtAllowList: ['canvas'],
       matchPriorityAdjustments: {
-        isEnabled: false,
+        isEnabled: true,
         adjustments: {
           isOpenInEditor: { value: 0, label: 'Open items' },
           isBookmarked: { value: 0, label: 'Bookmarked items' },
@@ -168,6 +168,7 @@ export class SwitcherPlusSettings {
           alias: { value: 0, label: 'Aliases' },
           unresolved: { value: 0, label: 'Unresolved filenames' },
           h1: { value: 0, label: 'H₁ headings' },
+          isAcronymMatch: { value: 0.5, label: 'Acronym matches' },
         },
         fileExtAdjustments: {
           canvas: { value: 0, label: 'Canvas files' },

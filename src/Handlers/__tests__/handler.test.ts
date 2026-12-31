@@ -29,6 +29,7 @@ import {
 import {
   defaultOpenViewState,
   makeLeaf,
+  makeCommandSuggestion,
   makeEditorSuggestion,
   makeFuzzyMatch,
   makeFileSuggestion,
@@ -3243,6 +3244,55 @@ describe('Handler', () => {
       const factor = Handler.getPerSuggestionFactor(sugg, getFactor);
 
       expect(factor).toBeCloseTo(0.2);
+    });
+
+    it.each([
+      { isAcronymMatch: true, expected: 0.5 },
+      { isAcronymMatch: undefined, expected: 0 },
+    ])(
+      'should return $expected when isAcronymMatch is $isAcronymMatch',
+      ({ isAcronymMatch, expected }) => {
+        const sugg = makeCommandSuggestion();
+        sugg.match = { ...makeFuzzyMatch(), isAcronymMatch };
+        const getFactor = Handler.createMatchPriorityFactorResolver({
+          isAcronymMatch: { value: 0.5, label: '' },
+        });
+
+        const factor = Handler.getPerSuggestionFactor(sugg, getFactor);
+
+        expect(factor).toBe(expected);
+      },
+    );
+  });
+
+  describe('shouldDetectAcronymMatches', () => {
+    it.each([
+      { isEnabled: true, value: 0.5, expected: true },
+      { isEnabled: true, value: -0.5, expected: true },
+      { isEnabled: true, value: 0, expected: false },
+      { isEnabled: false, value: 0.5, expected: false },
+    ])(
+      'should return $expected when isEnabled is $isEnabled and the adjustment is $value',
+      ({ isEnabled, value, expected }) => {
+        const settings = new SwitcherPlusSettings(null);
+        settings.matchPriorityAdjustments.isEnabled = isEnabled;
+        settings.matchPriorityAdjustments.adjustments.isAcronymMatch = {
+          value,
+          label: '',
+        };
+        const handler = new SUT(mockApp, settings);
+
+        expect(handler.shouldDetectAcronymMatches()).toBe(expected);
+      },
+    );
+
+    it('should return false when adjustments is null', () => {
+      const settings = new SwitcherPlusSettings(null);
+      settings.matchPriorityAdjustments.isEnabled = true;
+      settings.matchPriorityAdjustments.adjustments = null;
+      const handler = new SUT(mockApp, settings);
+
+      expect(handler.shouldDetectAcronymMatches()).toBe(false);
     });
   });
 

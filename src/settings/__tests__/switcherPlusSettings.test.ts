@@ -87,7 +87,7 @@ function getDefaultSettingsData(): SettingsData {
     ],
     fileExtAllowList: ['canvas'],
     matchPriorityAdjustments: {
-      isEnabled: false,
+      isEnabled: true,
       adjustments: {
         isOpenInEditor: { value: 0, label: 'Open items' },
         isBookmarked: { value: 0, label: 'Bookmarked items' },
@@ -97,6 +97,7 @@ function getDefaultSettingsData(): SettingsData {
         alias: { value: 0, label: 'Aliases' },
         unresolved: { value: 0, label: 'Unresolved filenames' },
         h1: { value: 0, label: 'H₁ headings' },
+        isAcronymMatch: { value: 0.5, label: 'Acronym matches' },
       },
       fileExtAdjustments: {
         canvas: { value: 0, label: 'Canvas files' },
@@ -691,6 +692,18 @@ describe('SwitcherPlusSettings', () => {
     const expected = merge(defaults[key], settings[key]);
 
     expect(sut.matchPriorityAdjustments).toEqual(expected);
+  });
+
+  test('.loadSettings() should keep a saved disabled state and add the default acronym adjustment', async () => {
+    const settings = getTransientSettingsData();
+    settings.matchPriorityAdjustments.isEnabled = false;
+    mockPlugin.loadData.mockResolvedValueOnce(settings);
+
+    await sut.loadSettings();
+
+    const { isEnabled, adjustments } = sut.matchPriorityAdjustments;
+    expect(isEnabled).toBe(false);
+    expect(adjustments.isAcronymMatch.value).toBe(0.5);
   });
 
   it('should route fire-and-forget save failures through logError', async () => {

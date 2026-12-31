@@ -293,7 +293,13 @@ export enum MatchType {
   Path,
 }
 
+export interface SuggestionMatch extends SearchResult {
+  // True when the query matched the initials of the words in the searched text
+  isAcronymMatch?: boolean;
+}
+
 export interface Suggestion<T> extends FuzzyMatch<T> {
+  match: SuggestionMatch;
   type: SuggestionType;
   file: TFile;
   downranked?: boolean;
@@ -438,7 +444,7 @@ export interface SearchQuery {
 
 export interface SearchResultWithFallback {
   matchType: MatchType;
-  match: SearchResult;
+  match: SuggestionMatch;
   matchText?: string;
 }
 

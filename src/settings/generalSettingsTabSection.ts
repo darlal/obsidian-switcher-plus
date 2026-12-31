@@ -7,7 +7,7 @@ import {
 import { Mode, PathDisplayFormat, TagSource, TitleSource } from 'src/types';
 import { SettingsTabSection } from './settingsTabSection';
 import { getModeNames } from 'src/utils';
-import { SettingsControlKey } from './switcherPlusSettings';
+import { SettingsControlKey, SwitcherPlusSettings } from './switcherPlusSettings';
 import { openListEntryModal, validateNewEntry } from './listEntryModal';
 
 export class GeneralSettingsTabSection extends SettingsTabSection {
@@ -209,6 +209,7 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
     const { config } = this;
     const { adjustments, fileExtAdjustments } = config.matchPriorityAdjustments;
     const isEnabled = () => config.matchPriorityAdjustments.isEnabled;
+    const { matchPriorityAdjustments: defaults } = SwitcherPlusSettings.defaults;
 
     const collections: Array<['adjustments' | 'fileExtAdjustments', typeof adjustments]> =
       [
@@ -228,7 +229,9 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
             min: -1,
             max: 1,
             step: 0.05,
-            defaultValue: 0,
+            // Obsidian's "Restore default" button resets the slider to this value. An
+            // entry added only in the saved settings has no default of its own.
+            defaultValue: defaults[collectionName][key]?.value ?? 0,
           },
         }),
       ),
