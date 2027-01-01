@@ -61,6 +61,9 @@ import {
   folderPathFromPath,
 } from 'src/utils';
 
+// How many times better a match counts when its priority adjustments add up to 1
+const MATCH_PRIORITY_BASE = 4;
+
 export abstract class Handler<T extends AnySuggestion> {
   facets: Facet[];
 
@@ -1419,16 +1422,15 @@ export abstract class Handler<T extends AnySuggestion> {
   }
 
   /**
-   * Applies a match-priority factor to a score. The expression is kept in the
-   * "percentage of score" form deliberately: exact-equality tests pin its
-   * floating point behavior, and the algebraically equivalent
-   * score + |score| * factor can differ in the last ulp.
+   * Scales a score by a match-priority factor, so that a factor of 1 makes a match count
+   * as MATCH_PRIORITY_BASE times better and -1 as that many times worse. The factor is an
+   * exponent so that factors can be summed, matches with the same total keep their
+   * relative order, and opposite factors cancel out.
    */
   static calculateAdjustedScore(score: number, factor: number): number {
-    // find one percent of score by dividing the absolute value of score by 100,
-    // multiply factor by 100 to convert into percentage
-    // multiply the two to get the change amount, and add it to score
-    return score + (Math.abs(score) / 100) * (factor * 100);
+    // Higher scores are better, so a negative score improves by shrinking towards 0
+    const exponent = score < 0 ? -factor : factor;
+    return score * Math.pow(MATCH_PRIORITY_BASE, exponent);
   }
 
   /**

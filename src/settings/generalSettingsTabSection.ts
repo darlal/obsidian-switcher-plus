@@ -240,7 +240,7 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
       items: [
         {
           name: 'Result priority adjustments',
-          desc: 'Artificially increase the match score of the specified item types by a fixed percentage so they appear higher in the results list (does not apply to Standard Mode).',
+          desc: 'Make matches of the specified item types count as better or worse, so they appear higher or lower in the results list (does not apply to Standard Mode). 1 makes a match count as 4× better, -1 as 4× worse, and 0 has no effect.',
           control: { type: 'toggle', key: 'matchPriorityAdjustments.isEnabled' },
         },
         ...sliders,

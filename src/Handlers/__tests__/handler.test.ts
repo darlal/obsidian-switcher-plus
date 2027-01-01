@@ -3057,7 +3057,7 @@ describe('Handler', () => {
       {
         score: 1000,
         factor: 0.5,
-        expected: 1500,
+        expected: 2000,
         title: 'a positive factor should increase a positive score',
       },
       {
@@ -3075,7 +3075,7 @@ describe('Handler', () => {
       {
         score: -1000,
         factor: -0.5,
-        expected: -1500,
+        expected: -2000,
         title: 'a negative factor should decrease a negative score',
       },
     ])('$title', ({ score, factor, expected }) => {
@@ -3248,16 +3248,41 @@ describe('Handler', () => {
 
   describe('calculateAdjustedScore', () => {
     test.each([
-      { score: 1000, factor: 0.5, expected: 1500 },
+      { score: 1000, factor: 0.5, expected: 2000 },
       { score: -1000, factor: 0.5, expected: -500 },
       { score: 1000, factor: -0.5, expected: 500 },
-      { score: -1000, factor: -0.5, expected: -1500 },
+      { score: -1000, factor: -0.5, expected: -2000 },
     ])(
       'score $score with factor $factor should produce $expected',
       ({ score, factor, expected }) => {
         expect(Handler.calculateAdjustedScore(score, factor)).toBe(expected);
       },
     );
+
+    it.each([1, 1.2, 3])(
+      'should keep a better match ahead of a worse one when both have a factor of %d',
+      (factor) => {
+        const better = Handler.calculateAdjustedScore(-0.1, factor);
+        const worse = Handler.calculateAdjustedScore(-1, factor);
+
+        expect(better).toBeGreaterThan(worse);
+      },
+    );
+
+    it('should have the same relative effect when added to another factor', () => {
+      const alone = Handler.calculateAdjustedScore(-1, 0.7) / -1;
+      const stacked =
+        Handler.calculateAdjustedScore(-1, 0.5 + 0.7) /
+        Handler.calculateAdjustedScore(-1, 0.5);
+
+      expect(stacked).toBeCloseTo(alone);
+    });
+
+    it('should undo a factor when the opposite factor is applied', () => {
+      const boosted = Handler.calculateAdjustedScore(-1, 0.7);
+
+      expect(Handler.calculateAdjustedScore(boosted, -0.7)).toBeCloseTo(-1);
+    });
   });
 
   describe('updateWorkspaceEnvListStatus', () => {
